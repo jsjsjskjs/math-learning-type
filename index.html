@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수학 학습 유형 진단</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f9f9f7;
+  --white: #ffffff;
+  --black: #111111;
+  --gray1: #f0efed;
+  --gray2: #d9d8d5;
+  --gray3: #9b9a97;
+  --gray4: #555452;
+  --accent: #2563eb;
+  --accent-light: #eff4ff;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+}
+
+body {
+  font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--black);
+  min-height: 100vh;
+}
+
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(249,249,247,0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--gray2);
+  padding: 0 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 56px;
+}
+.nav-logo { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+.nav-step-dots { display: flex; gap: 6px; align-items: center; }
+.step-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gray2); transition: all 0.3s;
+}
+.step-dot.done { background: var(--gray3); }
+.step-dot.active { background: var(--black); width: 20px; border-radius: 4px; }
+
+.screen { display: none; min-height: calc(100vh - 56px); padding: 48px 24px; }
+.screen.active { display: flex; flex-direction: column; align-items: center; }
+
+/* INTRO */
+.intro-wrap {
+  max-width: 480px; width: 100%; margin: auto;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; gap: 28px; padding: 32px 0;
+}
+.intro-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--accent-light); color: var(--accent);
+  padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+}
+.intro-title { font-size: 38px; font-weight: 700; letter-spacing: -1.5px; line-height: 1.2; }
+.intro-title span { color: var(--accent); }
+.intro-desc { font-size: 15px; color: var(--gray4); line-height: 1.75; }
+.intro-meta { display: flex; gap: 12px; width: 100%; }
+.meta-chip {
+  flex: 1; background: var(--white); border: 1px solid var(--gray2);
+  border-radius: 10px; padding: 14px 16px; text-align: center;
+}
+.meta-chip .val { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+.meta-chip .lbl { font-size: 11px; color: var(--gray3); margin-top: 3px; }
+.intro-steps {
+  width: 100%; background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--gray2); overflow: hidden;
+}
+.step-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 15px 20px; border-bottom: 1px solid var(--gray1);
+}
+.step-row:last-child { border-bottom: none; }
+.step-num {
+  width: 26px; height: 26px; border-radius: 50%; background: var(--black); color: white;
+  font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.step-info .step-title { font-size: 13px; font-weight: 600; }
+.step-info .step-sub { font-size: 12px; color: var(--gray3); margin-top: 2px; }
+.step-time {
+  margin-left: auto; font-size: 11px; color: var(--gray3);
+  background: var(--gray1); padding: 3px 8px; border-radius: 4px; white-space: nowrap;
+}
+.teacher-tag {
+  color: #f97316; font-size: 11px; font-weight: 600;
+  background: #fff7ed; padding: 2px 6px; border-radius: 4px; margin-left: 6px;
+}
+.btn-primary {
+  width: 100%; padding: 16px; border-radius: var(--radius);
+  background: var(--black); color: white; font-size: 15px; font-weight: 600;
+  border: none; cursor: pointer; transition: opacity 0.15s; letter-spacing: -0.2px;
+  font-family: inherit;
+}
+.btn-primary:hover { opacity: 0.82; }
+
+/* SURVEY */
+.survey-wrap { max-width: 560px; width: 100%; margin: auto; }
+.progress-bar-wrap { margin-bottom: 32px; }
+.progress-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.progress-label span { font-size: 13px; color: var(--gray3); }
+.progress-label strong { font-size: 13px; }
+.progress-bar { height: 4px; background: var(--gray2); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--black); border-radius: 2px; transition: width 0.4s ease; }
+.question-card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--gray2); padding: 32px; box-shadow: var(--shadow); margin-bottom: 16px;
+}
+.q-meta { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; color: var(--gray3); text-transform: uppercase; margin-bottom: 12px; }
+.q-text { font-size: 17px; font-weight: 600; line-height: 1.55; letter-spacing: -0.3px; white-space: pre-line; }
+.q-sub { font-size: 13px; color: var(--gray3); margin-top: 6px; line-height: 1.5; }
+.q-choices { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
+.choice {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px; border-radius: 10px; border: 1.5px solid var(--gray2);
+  cursor: pointer; transition: all 0.15s; background: var(--white); text-align: left; width: 100%;
+  font-family: inherit;
+}
+.choice:hover { border-color: var(--black); background: var(--gray1); }
+.choice.selected { border-color: var(--black); background: var(--black); color: white; }
+.choice-label {
+  width: 22px; height: 22px; min-width: 22px; border-radius: 50%;
+  border: 1.5px solid currentColor; display: flex; align-items: center;
+  justify-content: center; font-size: 11px; font-weight: 700;
+}
+.choice.selected .choice-label { background: white; color: black; border-color: white; }
+.choice-text { font-size: 14px; line-height: 1.55; padding-top: 1px; }
+.survey-nav { display: flex; gap: 10px; }
+.btn-secondary {
+  flex: 1; padding: 14px; border-radius: var(--radius);
+  background: var(--white); color: var(--black); font-size: 14px; font-weight: 600;
+  border: 1.5px solid var(--gray2); cursor: pointer; transition: all 0.15s; font-family: inherit;
+}
+.btn-secondary:hover { border-color: var(--black); }
+.btn-secondary:disabled { opacity: 0.3; cursor: not-allowed; }
+.btn-next {
+  flex: 2; padding: 14px; border-radius: var(--radius);
+  background: var(--black); color: white; font-size: 14px; font-weight: 600;
+  border: none; cursor: pointer; transition: opacity 0.15s; font-family: inherit;
+}
+.btn-next:hover { opacity: 0.82; }
+.btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* RESULT 1 */
+.result-wrap { max-width: 640px; width: 100%; margin: auto; display: flex; flex-direction: column; gap: 16px; }
+.result-header {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--gray2); padding: 32px 32px 28px; box-shadow: var(--shadow); text-align: center;
+}
+.result-badge {
+  display: inline-block; padding: 4px 12px; border-radius: 20px;
+  font-size: 12px; font-weight: 600; background: #f0fdf4; color: #16a34a; margin-bottom: 14px;
+}
+.result-type-name { font-size: 28px; font-weight: 700; letter-spacing: -0.8px; margin-bottom: 10px; }
+.result-type-name .type-hl { color: var(--accent); }
+.result-type-desc { font-size: 14px; color: var(--gray4); line-height: 1.7; white-space: pre-line; }
+.compound-badge {
+  display: inline-block; margin-top: 10px; padding: 5px 14px;
+  background: #faf5ff; color: #7c3aed; border-radius: 20px; font-size: 12px; font-weight: 600;
+}
+.reinspect-card {
+  background: #fff7ed; border: 1px solid #fed7aa; border-radius: var(--radius); padding: 16px 20px;
+  font-size: 13px; color: #92400e; line-height: 1.6;
+}
+
+.matrix-card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--gray2); padding: 28px; box-shadow: var(--shadow);
+}
+.section-label { font-size: 11px; font-weight: 600; color: var(--gray3); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 18px; }
+.matrix-outer { position: relative; padding-left: 40px; }
+.axis-y {
+  position: absolute; left: -4px; top: 50%;
+  transform: translateY(-50%) rotate(-90deg);
+  font-size: 11px; color: var(--gray3); white-space: nowrap;
+}
+.axis-x { display: flex; justify-content: space-between; font-size: 11px; color: var(--gray3); margin-bottom: 8px; }
+.matrix-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.matrix-cell {
+  border-radius: 10px; padding: 16px 14px; min-height: 88px;
+  display: flex; flex-direction: column; justify-content: flex-end; position: relative;
+}
+.cell-dot {
+  position: absolute; top: 10px; right: 10px;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.2);
+}
+.matrix-cell.c-red    { background: #fff1f2; }
+.matrix-cell.c-green  { background: #f0fdf4; }
+.matrix-cell.c-purple { background: #faf5ff; }
+.matrix-cell.c-orange { background: #fff7ed; }
+.matrix-cell.dim      { opacity: 0.4; }
+.matrix-cell.active-cell { outline: 2px solid var(--accent); outline-offset: -2px; opacity: 1 !important; }
+.cell-name { font-size: 12px; font-weight: 700; }
+.cell-name.active { color: var(--accent); }
+.cell-sub { font-size: 11px; color: var(--gray3); margin-top: 2px; }
+
+.scores-card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--gray2); padding: 28px; box-shadow: var(--shadow);
+}
+.score-row { margin-bottom: 14px; }
+.score-row:last-child { margin-bottom: 0; }
+.score-label { display: flex; justify-content: space-between; margin-bottom: 7px; }
+.score-type { font-size: 13px; font-weight: 600; }
+.score-type.winner { color: var(--accent); }
+.score-val { font-size: 13px; color: var(--gray3); }
+.score-bar { height: 6px; background: var(--gray1); border-radius: 3px; overflow: hidden; }
+.score-fill { height: 100%; border-radius: 3px; background: var(--gray2); transition: width 0.5s ease; }
+.score-fill.winner { background: var(--accent); }
+
+.teacher-notice {
+  background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius);
+  padding: 16px 20px; display: flex; gap: 12px; align-items: flex-start;
+}
+.teacher-notice .icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.teacher-notice p { font-size: 13px; line-height: 1.65; color: #92400e; }
+.btn-full {
+  width: 100%; padding: 16px; border-radius: var(--radius);
+  background: var(--black); color: white; font-size: 15px; font-weight: 600;
+  border: none; cursor: pointer; transition: opacity 0.15s; font-family: inherit;
+}
+.btn-full:hover { opacity: 0.82; }
+
+/* MATH */
+.math-wrap { max-width: 600px; width: 100%; margin: auto; }
+.math-problem-card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--gray2); padding: 28px; box-shadow: var(--shadow); margin-bottom: 16px;
+}
+.problem-meta { font-size: 11px; font-weight: 600; color: var(--gray3); letter-spacing: 0.5px; margin-bottom: 16px; }
+.problem-img-wrap {
+  width: 100%; background: var(--gray1); border-radius: 10px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; margin-bottom: 22px; min-height: 140px;
+}
+.problem-img-wrap img { max-width: 100%; object-fit: contain; display: block; }
+.answer-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.answer-label { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.answer-input {
+  flex: 1; padding: 11px 14px; border-radius: 8px;
+  border: 1.5px solid var(--gray2); font-size: 14px; font-family: inherit;
+  outline: none; transition: border-color 0.15s; background: var(--white);
+}
+.answer-input:focus { border-color: var(--black); }
+.observe-section { border-top: 1px solid var(--gray1); padding-top: 22px; }
+.observe-title {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.5px; color: var(--gray3);
+  text-transform: uppercase; margin-bottom: 16px; display: flex; align-items: center; gap: 7px;
+}
+.observe-dot { width: 6px; height: 6px; border-radius: 50%; background: #f97316; flex-shrink: 0; }
+.observe-group { margin-bottom: 16px; }
+.observe-group:last-child { margin-bottom: 0; }
+.observe-q { font-size: 13px; font-weight: 600; margin-bottom: 9px; }
+.observe-options { display: flex; gap: 7px; flex-wrap: wrap; }
+.obs-chip {
+  padding: 7px 13px; border-radius: 6px; border: 1.5px solid var(--gray2);
+  font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s;
+  background: var(--white); font-family: inherit;
+}
+.obs-chip:hover { border-color: var(--black); }
+.obs-chip.selected { background: var(--black); color: white; border-color: var(--black); }
+
+/* FINAL */
+.final-wrap { max-width: 600px; width: 100%; margin: auto; display: flex; flex-direction: column; gap: 16px; }
+.final-hero {
+  background: var(--black); color: white; border-radius: var(--radius);
+  padding: 36px; text-align: center;
+}
+.final-emoji { font-size: 40px; margin-bottom: 14px; }
+.final-hero h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 8px; }
+.final-hero p { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.65; }
+.final-type-badge {
+  display: inline-block; margin-top: 16px;
+  background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.22);
+  padding: 7px 18px; border-radius: 20px; font-size: 14px; font-weight: 600;
+}
+.direction-card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--gray2); padding: 28px; box-shadow: var(--shadow);
+}
+.direction-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 18px; }
+.direction-item {
+  display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--gray1);
+}
+.direction-item:last-child { border-bottom: none; padding-bottom: 0; }
+.direction-icon {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: var(--accent-light); color: var(--accent);
+  display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;
+}
+.d-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.d-desc { font-size: 12px; color: var(--gray3); line-height: 1.55; }
+.inconsistency-card {
+  background: #fff7ed; border: 1px solid #fed7aa; border-radius: var(--radius); padding: 20px 24px;
+}
+.inconsistency-card h4 { font-size: 13px; font-weight: 700; color: #c2410c; margin-bottom: 6px; }
+.inconsistency-card p { font-size: 12px; color: #9a3412; line-height: 1.6; }
+.btn-outline {
+  width: 100%; padding: 14px; border-radius: var(--radius);
+  background: var(--white); color: var(--black); font-size: 14px; font-weight: 600;
+  border: 1.5px solid var(--gray2); cursor: pointer; transition: all 0.15s; font-family: inherit;
+}
+.btn-outline:hover { border-color: var(--black); }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">수학 학습 유형 진단</div>
+  <div class="nav-step-dots">
+    <div class="step-dot active" id="dot-0"></div>
+    <div class="step-dot" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+    <div class="step-dot" id="dot-4"></div>
+  </div>
+</nav>
+
+<!-- INTRO -->
+<div class="screen active" id="screen-intro">
+  <div class="intro-wrap">
+    <div><div class="intro-badge">🔍 학습 유형 진단</div></div>
+    <h1 class="intro-title">나는 어떤<br><span>수학 학습자</span>일까?</h1>
+    <p class="intro-desc">15개 질문으로 알아보는 나만의 수학 학습 유형.<br>솔직하게 답할수록 정확한 결과가 나와요.</p>
+    <div class="intro-meta">
+      <div class="meta-chip"><div class="val">15</div><div class="lbl">설문 문항</div></div>
+      <div class="meta-chip"><div class="val">10</div><div class="lbl">수학 문제</div></div>
+      <div class="meta-chip"><div class="val">4가지</div><div class="lbl">학습 유형</div></div>
+    </div>
+    <div class="intro-steps">
+      <div class="step-row">
+        <div class="step-num">1</div>
+        <div class="step-info">
+          <div class="step-title">설문 응답</div>
+          <div class="step-sub">15개 문항 · A~D 중 선택</div>
+        </div>
+        <div class="step-time">10~15분</div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">2</div>
+        <div class="step-info">
+          <div class="step-title">1차 유형 확인</div>
+          <div class="step-sub">2×2 매트릭스로 내 위치 확인</div>
+        </div>
+        <div class="step-time">즉시</div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">3</div>
+        <div class="step-info">
+          <div class="step-title">수학 문제 풀기 <span class="teacher-tag">선생님 합류</span></div>
+          <div class="step-sub">10문제 풀이 + 행동 관찰</div>
+        </div>
+        <div class="step-time">30~40분</div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">4</div>
+        <div class="step-info">
+          <div class="step-title">최종 유형 확정</div>
+          <div class="step-sub">설문 70% + 문제풀이 30%</div>
+        </div>
+        <div class="step-time">즉시</div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="startSurvey()">진단 시작하기 →</button>
+  </div>
+</div>
+
+<!-- SURVEY -->
+<div class="screen" id="screen-survey">
+  <div class="survey-wrap">
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span>문항 진행</span>
+        <strong id="q-counter">1 / 15</strong>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="survey-progress" style="width:6.67%"></div>
+      </div>
+    </div>
+    <div class="question-card">
+      <div class="q-meta" id="q-meta"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-sub" id="q-sub"></div>
+      <div class="q-choices" id="q-choices"></div>
+    </div>
+    <div class="survey-nav">
+      <button class="btn-secondary" id="btn-prev" onclick="prevQuestion()">← 이전</button>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()" disabled>다음 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT 1 -->
+<div class="screen" id="screen-result1">
+  <div class="result-wrap">
+    <div class="result-header">
+      <div class="result-badge">✓ 설문 완료</div>
+      <div class="result-type-name" id="r1-type-name"></div>
+      <div class="result-type-desc" id="r1-type-desc"></div>
+      <div id="r1-compound" class="hidden"><span class="compound-badge" id="r1-compound-text"></span></div>
+    </div>
+    <div id="r1-reinspect" class="reinspect-card hidden">
+      ⚠ 설문만으로 유형 판정이 어렵습니다. 수학 문제 풀이 관찰 비중을 높여서 최종 확정해주세요.
+    </div>
+    <div class="matrix-card">
+      <div class="section-label">2×2 매트릭스 — 내 위치</div>
+      <div class="matrix-outer">
+        <div class="axis-y">← 문제 적용 능력 →</div>
+        <div class="axis-x"><span>개념 이해도 낮음</span><span>개념 이해도 높음</span></div>
+        <div class="matrix-grid">
+          <div class="matrix-cell c-red" id="cell-암기의존형">
+            <div class="cell-name" id="cell-name-암기의존형">암기 의존형</div>
+            <div class="cell-sub">개념↓ 적용↑</div>
+          </div>
+          <div class="matrix-cell c-green" id="cell-상위권확장형">
+            <div class="cell-name" id="cell-name-상위권확장형">상위권 확장형</div>
+            <div class="cell-sub">개념↑ 적용↑</div>
+          </div>
+          <div class="matrix-cell c-orange" id="cell-개념부족형">
+            <div class="cell-name" id="cell-name-개념부족형">개념 부족형</div>
+            <div class="cell-sub">개념↓ 적용↓</div>
+          </div>
+          <div class="matrix-cell c-purple" id="cell-적용실패형">
+            <div class="cell-name" id="cell-name-적용실패형">적용 실패형</div>
+            <div class="cell-sub">개념↑ 적용↓</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scores-card">
+      <div class="section-label">유형별 점수 분포</div>
+      <div id="r1-scores"></div>
+    </div>
+    <div class="teacher-notice">
+      <div class="icon">👩‍🏫</div>
+      <p>이제 선생님과 함께 수학 문제를 풀어보세요. 선생님이 풀이 과정을 관찰하여 최종 유형을 확정합니다.</p>
+    </div>
+    <button class="btn-full" onclick="goScreen('math'); initMath()">수학 문제 풀기 시작 →</button>
+  </div>
+</div>
+
+<!-- MATH PROBLEMS -->
+<div class="screen" id="screen-math">
+  <div class="math-wrap">
+    <div class="progress-bar-wrap" style="margin-bottom:28px">
+      <div class="progress-label">
+        <span>수학 문제</span>
+        <strong id="math-counter">1 / 10</strong>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="math-progress" style="width:10%"></div>
+      </div>
+    </div>
+    <div class="math-problem-card">
+      <div class="problem-meta" id="math-meta"></div>
+      <div class="problem-img-wrap">
+        <img id="math-img" src="" alt="수학 문제">
+      </div>
+      <div class="answer-row">
+        <div class="answer-label">정답</div>
+        <input class="answer-input" id="math-answer" type="text" placeholder="답을 입력하세요">
+      </div>
+      <div class="observe-section">
+        <div class="observe-title"><div class="observe-dot"></div>선생님 관찰 체크</div>
+        <div class="observe-group">
+          <div class="observe-q">풀이 시작까지 걸린 시간</div>
+          <div class="observe-options">
+            <button class="obs-chip" data-key="start" data-val="fast" onclick="selectObs(this)">바로 시작</button>
+            <button class="obs-chip" data-key="start" data-val="slow" onclick="selectObs(this)">오래 고민 후 시작</button>
+            <button class="obs-chip" data-key="start" data-val="fail" onclick="selectObs(this)">시작 못함</button>
+          </div>
+        </div>
+        <div class="observe-group">
+          <div class="observe-q">막혔을 때 행동</div>
+          <div class="observe-options">
+            <button class="obs-chip" data-key="stuck" data-val="recall" onclick="selectObs(this)">예제 떠올리려 함</button>
+            <button class="obs-chip" data-key="stuck" data-val="book" onclick="selectObs(this)">풀이집 바로 펼침</button>
+            <button class="obs-chip" data-key="stuck" data-val="reread" onclick="selectObs(this)">처음부터 다시 읽음</button>
+            <button class="obs-chip" data-key="stuck" data-val="know" onclick="selectObs(this)">이유 파악 후 막힘</button>
+          </div>
+        </div>
+        <div class="observe-group">
+          <div class="observe-q">틀렸을 때 반응</div>
+          <div class="observe-options">
+            <button class="obs-chip" data-key="wrong" data-val="mem" onclick="selectObs(this)">"이 유형 못 외웠다"</button>
+            <button class="obs-chip" data-key="wrong" data-val="dontknow" onclick="selectObs(this)">"모르겠다"</button>
+            <button class="obs-chip" data-key="wrong" data-val="missed" onclick="selectObs(this)">"이걸 놓쳤다"</button>
+            <button class="obs-chip" data-key="wrong" data-val="dir" onclick="selectObs(this)">"방향은 맞았는데"</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="survey-nav">
+      <button class="btn-secondary" onclick="prevMath()">← 이전</button>
+      <button class="btn-next" id="btn-math-next" onclick="nextMath()">다음 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL RESULT -->
+<div class="screen" id="screen-final">
+  <div class="final-wrap">
+    <div class="final-hero">
+      <div class="final-emoji">📋</div>
+      <h2>최종 진단 완료</h2>
+      <p>설문 결과 (70%) + 수학 문제 풀이 관찰 (30%)<br>두 가지를 종합한 최종 학습 유형입니다.</p>
+      <div class="final-type-badge" id="final-type-badge"></div>
+    </div>
+    <div class="scores-card">
+      <div class="section-label">최종 점수 (설문 70% + 관찰 30%)</div>
+      <div id="final-scores"></div>
+    </div>
+    <div class="direction-card" id="final-direction">
+      <h3>📌 수업 방향 제안</h3>
+    </div>
+    <div id="final-inconsistency" class="inconsistency-card hidden">
+      <h4>⚠ 자기 인식 불일치 감지됨</h4>
+      <p>Q12와 Q15의 응답이 논리적으로 연결되지 않습니다. 수업 초반에 학생이 자신의 문제를 정확히 인식하도록 인식 전환 과정이 필요합니다.</p>
+    </div>
+    <div class="matrix-card">
+      <div class="section-label">최종 위치 — 2×2 매트릭스</div>
+      <div class="matrix-outer">
+        <div class="axis-y">← 문제 적용 능력 →</div>
+        <div class="axis-x"><span>개념 이해도 낮음</span><span>개념 이해도 높음</span></div>
+        <div class="matrix-grid">
+          <div class="matrix-cell c-red" id="fcell-암기의존형">
+            <div class="cell-name">암기 의존형</div><div class="cell-sub">개념↓ 적용↑</div>
+          </div>
+          <div class="matrix-cell c-green" id="fcell-상위권확장형">
+            <div class="cell-name">상위권 확장형</div><div class="cell-sub">개념↑ 적용↑</div>
+          </div>
+          <div class="matrix-cell c-orange" id="fcell-개념부족형">
+            <div class="cell-name">개념 부족형</div><div class="cell-sub">개념↓ 적용↓</div>
+          </div>
+          <div class="matrix-cell c-purple" id="fcell-적용실패형">
+            <div class="cell-name">적용 실패형</div><div class="cell-sub">개념↑ 적용↓</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-outline" onclick="restart()">↺ 처음으로 돌아가기</button>
+  </div>
+</div>
+
+<script>
+/* ── DATA ── */
+const TYPES = ['암기의존형','개념부족형','적용실패형','상위권확장형'];
+const TYPE_NAMES = {'암기의존형':'암기 의존형','개념부족형':'개념 부족형','적용실패형':'적용 실패형','상위권확장형':'상위권 확장형'};
+const TYPE_DESC = {
+  '암기의존형': '유형 패턴은 잘 외우지만 조건이 달라지면 막히는 유형이에요.\n개념 이해 없이 풀이를 암기하고 있어요.',
+  '개념부족형': '기본 개념 자체가 불안정한 유형이에요.\n쉬운 문제는 풀어도 응용에서 흔들립니다.',
+  '적용실패형': '개념은 이해했으나 문제 시작점을 못 찾는 유형이에요.\n개념 설명은 하지만 문제 풀이로 연결이 어렵습니다.',
+  '상위권확장형': '기본~중급은 안정적이지만 고난도에서 풀이 방향을 못 잡는 유형이에요.\n막힌 이유는 알지만 돌파가 어렵습니다.',
+};
+const TYPE_DIRECTIONS = {
+  '암기의존형': [
+    {icon:'💬',title:'역설명 훈련',desc:'학생이 직접 개념을 설명하게 해서 이해 여부를 확인'},
+    {icon:'🔀',title:'변형문제 적용',desc:'같은 개념의 조건을 바꿔서 다시 풀게 하기'},
+    {icon:'📐',title:'풀이 다양화',desc:'한 문제를 여러 방법으로 풀어보는 훈련'},
+  ],
+  '개념부족형': [
+    {icon:'🔍',title:'역추적 진단',desc:'현재 단원을 멈추고 누락된 개념 파악 먼저'},
+    {icon:'📖',title:'개념 재정립',desc:'기본 문제로 이해도를 점검하고 재정립'},
+    {icon:'📶',title:'점진적 심화',desc:'개념 → 기본 → 응용 단계적 접근'},
+  ],
+  '적용실패형': [
+    {icon:'📖',title:'문제 독해 훈련',desc:'풀기 전 조건 체크리스트 작성 습관화'},
+    {icon:'🔗',title:'개념 연결 훈련',desc:'문제 → 개념 매핑: 어떤 개념이 쓰이는지 먼저 파악'},
+    {icon:'🔎',title:'오답 분석 루틴',desc:'어디서 막혔는지 스스로 언어로 설명하게 하기'},
+  ],
+  '상위권확장형': [
+    {icon:'🏔',title:'고난도 분석',desc:'문항에 사용된 개념과 풀이 전략 철저히 파악'},
+    {icon:'🗺',title:'다각도 풀이',desc:'여러 접근법 시도 후 최적 경로 스스로 선택'},
+    {icon:'✏️',title:'자기주도 사고',desc:'풀이 설계를 학생이 직접 하게 하는 훈련'},
+  ],
+};
+
+const QUESTIONS = [
+  {axis:'A축',type:'행동 기반 탐지',
+   text:'수학 시험에서 한 번도 본 적 없는 문제가 나왔어요. 첫 반응이 뭔가요?',sub:'(가장 솔직한 걸 골라주세요)',
+   choices:[{label:'A',text:'일단 비슷한 유형 문제가 뭐였는지 떠올려본다',scores:[2,0,0,0]},{label:'B',text:'문제가 뭘 묻는 건지 파악하는 것부터 시작한다',scores:[0,0,1,1]},{label:'C',text:'어떤 개념이 연결되는지 생각해본다',scores:[0,1,0,2]},{label:'D',text:'당황해서 일단 다음 문제로 넘어간다',scores:[0,2,1,0]}]},
+  {axis:'A축',type:'메타인지 탐지',
+   text:"선생님이 개념 설명을 해줬어요. '이해했다'고 느끼는 순간은 언제인가요?",sub:'(한 가지만 고르세요)',
+   choices:[{label:'A',text:'설명을 들으면서 고개가 끄덕여질 때',scores:[0,0,1,0]},{label:'B',text:'같은 유형 예제를 직접 풀어봤을 때',scores:[2,0,0,0]},{label:'C',text:'왜 그렇게 되는지 이유를 내가 말할 수 있을 때',scores:[0,2,0,1]},{label:'D',text:'다른 단원에 이 개념이 어떻게 쓰이는지 보일 때',scores:[0,1,0,2]}]},
+  {axis:'B축',type:'행동 기반 탐지',
+   text:'수학 문제를 풀다가 막혔어요. 그 다음 행동이 어떤가요?',sub:'(가장 자주 하는 행동을 고르세요)',
+   choices:[{label:'A',text:'풀이집을 바로 펴서 어떻게 푸는지 확인한다',scores:[1,2,0,0]},{label:'B',text:'막힌 부분만 보고 거기서부터 다시 해본다',scores:[0,0,2,0]},{label:'C',text:'처음부터 다시 읽으면서 내가 뭘 놓쳤는지 찾는다',scores:[0,0,1,1]},{label:'D',text:'막힌 이유는 알겠는데 어떻게 돌파할지 모르겠다',scores:[0,0,0,2]}]},
+  {axis:'A축',type:'설명력 탐지',
+   text:"'근의 공식'을 누군가에게 설명해야 한다면 어떻게 하겠어요?",sub:'(지금 당장 해야 한다고 생각하고 고르세요)',
+   choices:[{label:'A',text:'공식을 칠판에 쓰고 예제에 대입해서 보여준다',scores:[2,0,0,0]},{label:'B',text:'이차방정식이 왜 두 개의 근을 갖는지부터 말한다',scores:[0,2,0,1]},{label:'C',text:'완전제곱식으로 어떻게 유도되는지 설명한다',scores:[0,1,0,2]},{label:'D',text:'솔직히 설명할 자신이 없고 어디서 시작할지 모른다',scores:[0,1,2,0]}]},
+  {axis:'B축',type:'변형 대응력 탐지',
+   text:"같은 개념인데 문제 표현이 살짝 달라지면 어떤가요?",sub:"예) '최솟값을 구하시오' → '최솟값이 존재하지 않음을 보이시오'",
+   choices:[{label:'A',text:'완전히 다른 문제처럼 느껴져서 당황한다',scores:[2,0,1,0]},{label:'B',text:'뭘 묻는지는 알겠는데 풀이가 달라져서 막힌다',scores:[0,1,2,0]},{label:'C',text:'조건이 달라진 것만 파악하면 풀 수 있을 것 같다',scores:[0,0,0,1]},{label:'D',text:'어차피 개념은 같으니까 접근법만 바꾸면 된다',scores:[0,0,1,2]}]},
+  {axis:'A축',type:'학습 행동 탐지',
+   text:'수학 공부를 어떻게 하는 편인가요?',sub:'(가장 많은 시간을 쓰는 방법을 고르세요)',
+   choices:[{label:'A',text:'문제집을 많이 풀면서 유형을 익힌다',scores:[2,0,1,0]},{label:'B',text:'개념서를 읽는데 막상 문제는 잘 못 푼다',scores:[0,0,2,0]},{label:'C',text:'개념을 이해하려고 여러 번 읽고 스스로 설명해본다',scores:[0,2,0,1]},{label:'D',text:'어려운 문제 위주로 골라서 풀어본다',scores:[0,0,0,2]}]},
+  {axis:'B축',type:'실패 귀인 탐지',
+   text:"시험에서 틀린 문제를 다시 봤을 때, 첫 생각이 뭔가요?",sub:'(가장 자주 드는 생각을 고르세요)',
+   choices:[{label:'A',text:"'아 이 유형이었구나, 이걸 왜 못 외웠지'",scores:[2,0,0,0]},{label:'B',text:"'문제를 이렇게 읽어야 했는데'",scores:[0,0,2,0]},{label:'C',text:"'이 개념이 여기에 쓰이는 줄 몰랐다'",scores:[0,1,1,0]},{label:'D',text:"'풀이 방향은 맞았는데 마무리를 못 했다'",scores:[0,0,0,2]}]},
+  {axis:'A축',type:'개념 발전도 탐지',
+   text:"'함수'라는 개념을 처음 배웠을 때와 지금을 비교하면?",sub:'(지금 내 상태와 가장 가까운 걸 고르세요)',
+   choices:[{label:'A',text:'처음에 배운 정의를 아직도 그대로 외우고 있다',scores:[2,0,0,0]},{label:'B',text:'정의는 아는데 그게 왜 중요한지는 모르겠다',scores:[0,1,1,0]},{label:'C',text:'나중 단원에서 함수 개념이 어떻게 확장되는지 보인다',scores:[0,2,0,2]},{label:'D',text:'솔직히 함수가 뭔지 아직도 잘 모르겠다',scores:[0,2,0,0]}]},
+  {axis:'B축',type:'풀이 습관 탐지',
+   text:'수학 문제를 풀기 전에 보통 뭘 먼저 하나요?',sub:'(습관적으로 하는 것을 고르세요)',
+   choices:[{label:'A',text:'문제를 대충 읽고 바로 식을 세운다',scores:[1,1,0,0]},{label:'B',text:'문제를 천천히 읽으면서 조건을 체크한다',scores:[0,0,2,1]},{label:'C',text:'어떤 개념 문제인지 파악하고 전략을 세운다',scores:[0,0,0,2]},{label:'D',text:'비슷한 예제 풀이가 뭐였는지 떠올린다',scores:[2,0,0,0]}]},
+  {axis:'A축',type:'자기 진단 탐지',
+   text:'다음 중 지금 내 상태에 가장 가까운 문장은?',sub:'(솔직하게 고르세요)',
+   choices:[{label:'A',text:'풀이 과정을 외우고는 있는데, 이유는 잘 모른다',scores:[2,0,0,0]},{label:'B',text:'개념을 읽으면 이해는 되는데 문제가 안 풀린다',scores:[0,0,2,0]},{label:'C',text:'기초 개념이 흔들리는 것 같다',scores:[0,2,1,0]},{label:'D',text:'중간 난이도는 되는데 어려운 문제에서 막힌다',scores:[0,0,0,2]}]},
+  {axis:'B축',type:'종료 행동 탐지',
+   text:'풀이를 다 쓴 다음에 보통 어떻게 하나요?',sub:'(시험이 아닌 평소 공부할 때 기준)',
+   choices:[{label:'A',text:'답 맞추고 끝낸다',scores:[1,1,0,0]},{label:'B',text:'틀리면 어디서 틀렸는지 찾아본다',scores:[0,0,2,0]},{label:'C',text:'맞아도 다른 방법으로 풀 수 있는지 생각해본다',scores:[0,0,0,2]},{label:'D',text:'풀이 과정이 모범답안이랑 같은지 비교한다',scores:[2,0,0,0]}]},
+  {axis:'검증①',type:'자기인식 정합성',
+   text:'수학 시험을 잘 보려면 가장 중요한 게 뭐라고 생각하나요?',sub:'(솔직한 생각을 고르세요)',
+   choices:[{label:'A',text:'문제 유형을 많이 외워두는 것',scores:[2,0,0,0]},{label:'B',text:'개념을 완벽하게 이해하는 것',scores:[0,2,0,0]},{label:'C',text:'문제를 정확하게 읽고 분석하는 것',scores:[0,0,2,0]},{label:'D',text:'고난도 문제를 빠르게 돌파하는 전략',scores:[0,0,0,2]}]},
+  {axis:'B축',type:'전략 선택 탐지',
+   text:'어떤 문제를 풀 때 두 가지 방법이 보였어요. 어떻게 하나요?',sub:'(실제로 하는 행동을 고르세요)',
+   choices:[{label:'A',text:'더 익숙한 방법으로 바로 풀고 넘어간다',scores:[2,0,0,0]},{label:'B',text:'둘 다 써보고 어느 게 더 빠른지 확인한다',scores:[0,0,0,2]},{label:'C',text:'어느 방법이 맞는지 몰라서 고민하다 시간이 간다',scores:[0,0,2,0]},{label:'D',text:'두 방법이 왜 같은 답이 나오는지 궁금하다',scores:[0,1,0,1]}]},
+  {axis:'A축',type:'직접 개념 확인',
+   text:'다음 설명 중 틀린 부분을 찾아보세요.\n이차함수 y=ax²+bx+c에서 a>0이면 그래프는 위로 볼록하다.',sub:'',
+   choices:[{label:'A',text:'틀린 부분 있다 — 위로 볼록은 a<0일 때다',scores:[0,2,0,1]},{label:'B',text:'맞는 것 같다',scores:[1,0,0,0]},{label:'C',text:'틀린 것 같긴 한데 왜 틀렸는지 말 못 하겠다',scores:[0,1,1,0]},{label:'D',text:'그래프를 직접 그려봐야 알 것 같다',scores:[0,0,1,0]}]},
+  {axis:'검증②',type:'자기인식 정합성',
+   text:'수학을 잘 못하는 이유가 뭐라고 생각하나요?',sub:'(가장 공감되는 것을 고르세요)',
+   choices:[{label:'A',text:'풀이 방법을 다 외우지 못해서',scores:[2,0,0,0]},{label:'B',text:'기본 개념이 정확히 안 잡혀 있어서',scores:[0,2,0,0]},{label:'C',text:'개념은 아는데 문제에서 어떻게 써야 할지 몰라서',scores:[0,0,2,0]},{label:'D',text:'웬만한 건 풀리는데 고난도에서 방향을 못 잡아서',scores:[0,0,0,2]}]},
+];
+
+const MATH_PROBLEMS = [
+  {num:'0075',type:'암기의존형',img:'math_problems/image1.png'},
+  {num:'0077',type:'개념부족형',img:'math_problems/image2.png'},
+  {num:'0081',type:'상위권확장형',img:'math_problems/image3.png'},
+  {num:'0088',type:'개념부족형',img:'math_problems/image4.png'},
+  {num:'0090',type:'상위권확장형',img:'math_problems/image5.png'},
+  {num:'0097',type:'적용실패형',img:'math_problems/image6.png'},
+  {num:'0098',type:'암기의존형',img:'math_problems/image7.png'},
+  {num:'0113',type:'적용실패형',img:'math_problems/image8.png'},
+  {num:'0194',type:'개념부족형',img:'math_problems/image9.png'},
+  {num:'0207',type:'상위권확장형',img:'math_problems/image10.png'},
+];
+
+const OBS_SCORE = {
+  start:  {fast:[2,0,0,0], slow:[0,0,1,1], fail:[0,2,1,0]},
+  stuck:  {recall:[2,0,0,0], book:[0,2,0,0], reread:[0,0,2,0], know:[0,0,0,2]},
+  wrong:  {mem:[2,0,0,0], dontknow:[0,2,0,0], missed:[0,0,2,0], dir:[0,0,0,2]},
+};
+
+const CELL_SUB = {'암기의존형':'개념↓ 적용↑','개념부족형':'개념↓ 적용↓','적용실패형':'개념↑ 적용↓','상위권확장형':'개념↑ 적용↑'};
+
+/* ── STATE ── */
+let currentQ = 0;
+let answers = new Array(15).fill(null);
+let scores = {암기의존형:0,개념부족형:0,적용실패형:0,상위권확장형:0};
+let currentM = 0;
+let mathAnswers = new Array(10).fill('');
+let mathObs = Array.from({length:10},()=>({start:null,stuck:null,wrong:null}));
+let obsScores = {암기의존형:0,개념부족형:0,적용실패형:0,상위권확장형:0};
+
+/* ── NAVIGATION ── */
+const SCREENS = ['intro','survey','result1','math','final'];
+function goScreen(name) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  window.scrollTo(0,0);
+  const idx = SCREENS.indexOf(name);
+  document.querySelectorAll('.step-dot').forEach((d,i)=>{
+    d.classList.remove('active','done');
+    if(i<idx) d.classList.add('done');
+    else if(i===idx) d.classList.add('active');
+  });
+}
+
+function restart() {
+  currentQ=0; answers=new Array(15).fill(null);
+  scores={암기의존형:0,개념부족형:0,적용실패형:0,상위권확장형:0};
+  currentM=0; mathAnswers=new Array(10).fill('');
+  mathObs=Array.from({length:10},()=>({start:null,stuck:null,wrong:null}));
+  obsScores={암기의존형:0,개념부족형:0,적용실패형:0,상위권확장형:0};
+  goScreen('intro');
+}
+
+/* ── SURVEY ── */
+function startSurvey() { currentQ=0; renderQuestion(); goScreen('survey'); }
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('q-counter').textContent = `${currentQ+1} / 15`;
+  document.getElementById('survey-progress').style.width = `${((currentQ+1)/15)*100}%`;
+  document.getElementById('q-meta').textContent = `문항 ${currentQ+1} · ${q.axis} · ${q.type}`;
+  document.getElementById('q-text').textContent = q.text;
+  const subEl = document.getElementById('q-sub');
+  subEl.textContent = q.sub;
+  subEl.style.display = q.sub ? '' : 'none';
+  const container = document.getElementById('q-choices');
+  container.innerHTML = '';
+  q.choices.forEach((c,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'choice'+(answers[currentQ]===i?' selected':'');
+    btn.innerHTML = `<div class="choice-label">${c.label}</div><div class="choice-text">${c.text}</div>`;
+    btn.onclick = ()=>selectAnswer(i);
+    container.appendChild(btn);
+  });
+  document.getElementById('btn-next').disabled = answers[currentQ]===null;
+  document.getElementById('btn-prev').disabled = currentQ===0;
+}
+
+function selectAnswer(idx) {
+  answers[currentQ]=idx;
+  document.querySelectorAll('.choice').forEach((el,i)=>el.classList.toggle('selected',i===idx));
+  document.getElementById('btn-next').disabled=false;
+}
+
+function nextQuestion() {
+  if(answers[currentQ]===null) return;
+  if(currentQ<14){currentQ++;renderQuestion();}
+  else{calcSurveyScores();renderResult1();goScreen('result1');}
+}
+
+function prevQuestion() { if(currentQ>0){currentQ--;renderQuestion();} }
+
+/* ── SCORING ── */
+function calcSurveyScores() {
+  scores={암기의존형:0,개념부족형:0,적용실패형:0,상위권확장형:0};
+  QUESTIONS.forEach((q,qi)=>{
+    const ans=answers[qi]; if(ans===null)return;
+    const s=q.choices[ans].scores;
+    scores['암기의존형']+=s[0]; scores['개념부족형']+=s[1]; scores['적용실패형']+=s[2]; scores['상위권확장형']+=s[3];
+  });
+}
+
+function getSorted(sc){return Object.entries(sc).sort((a,b)=>b[1]-a[1]);}
+
+/* ── RESULT 1 ── */
+function renderResult1() {
+  const sorted=getSorted(scores);
+  const topType=sorted[0][0], max=sorted[0][1];
+  const diff=sorted[0][1]-sorted[1][1];
+
+  document.getElementById('r1-type-name').innerHTML=`당신은 <span class="type-hl">${TYPE_NAMES[topType]}</span>입니다`;
+  document.getElementById('r1-type-desc').textContent=TYPE_DESC[topType];
+
+  const compEl=document.getElementById('r1-compound');
+  const reinEl=document.getElementById('r1-reinspect');
+  if(diff<=1){reinEl.classList.remove('hidden');compEl.classList.add('hidden');}
+  else if(diff<=3){
+    document.getElementById('r1-compound-text').textContent=`복합형: ${TYPE_NAMES[topType]} + ${TYPE_NAMES[sorted[1][0]]}`;
+    compEl.classList.remove('hidden');reinEl.classList.add('hidden');
+  } else {compEl.classList.add('hidden');reinEl.classList.add('hidden');}
+
+  renderMatrix('cell',topType);
+
+  const el=document.getElementById('r1-scores'); el.innerHTML='';
+  sorted.forEach(([type,val])=>{
+    const isW=type===topType, pct=max>0?Math.round((val/max)*100):0;
+    el.innerHTML+=`<div class="score-row"><div class="score-label"><span class="score-type ${isW?'winner':''}">${TYPE_NAMES[type]}</span><span class="score-val">${val}점</span></div><div class="score-bar"><div class="score-fill ${isW?'winner':''}" style="width:${pct}%"></div></div></div>`;
+  });
+}
+
+function renderMatrix(prefix, topType) {
+  TYPES.forEach(t=>{
+    const cell=document.getElementById(`${prefix}-${t}`);
+    if(!cell)return;
+    cell.classList.remove('active-cell','dim');
+    if(t===topType){
+      cell.classList.add('active-cell');
+      cell.innerHTML=`<div class="cell-dot"></div><div class="cell-name active">${TYPE_NAMES[t]} ★</div><div class="cell-sub">${CELL_SUB[t]}</div>`;
+    } else {
+      cell.classList.add('dim');
+      cell.innerHTML=`<div class="cell-name">${TYPE_NAMES[t]}</div><div class="cell-sub">${CELL_SUB[t]}</div>`;
+    }
+  });
+}
+
+/* ── MATH ── */
+function initMath() { currentM=0; renderMath(); }
+
+function renderMath() {
+  const p=MATH_PROBLEMS[currentM];
+  document.getElementById('math-counter').textContent=`${currentM+1} / 10`;
+  document.getElementById('math-progress').style.width=`${((currentM+1)/10)*100}%`;
+  document.getElementById('math-meta').textContent=`문제 ${currentM+1} · 쎈 ${p.num} · ${p.type} 탐지`;
+  document.getElementById('math-img').src=p.img;
+  document.getElementById('math-answer').value=mathAnswers[currentM];
+  ['start','stuck','wrong'].forEach(key=>{
+    document.querySelectorAll(`[data-key="${key}"]`).forEach(chip=>{
+      chip.classList.toggle('selected',chip.dataset.val===mathObs[currentM][key]);
+    });
+  });
+  document.getElementById('btn-math-next').textContent=currentM===9?'결과 보기 →':'다음 →';
+}
+
+function selectObs(el) {
+  const key=el.dataset.key, val=el.dataset.val;
+  mathObs[currentM][key]=val;
+  document.querySelectorAll(`[data-key="${key}"]`).forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function saveMathState(){mathAnswers[currentM]=document.getElementById('math-answer').value;}
+
+function nextMath() {
+  saveMathState();
+  if(currentM<9){currentM++;renderMath();}
+  else{calcObsScores();renderFinal();goScreen('final');}
+}
+
+function prevMath(){saveMathState();if(currentM>0){currentM--;renderMath();}}
+
+function calcObsScores() {
+  obsScores={암기의존형:0,개념부족형:0,적용실패형:0,상위권확장형:0};
+  mathObs.forEach(obs=>{
+    ['start','stuck','wrong'].forEach(key=>{
+      if(!obs[key])return;
+      const s=OBS_SCORE[key][obs[key]];
+      obsScores['암기의존형']+=s[0];obsScores['개념부족형']+=s[1];obsScores['적용실패형']+=s[2];obsScores['상위권확장형']+=s[3];
+    });
+  });
+}
+
+/* ── FINAL ── */
+function renderFinal() {
+  const finalScores={};
+  TYPES.forEach(t=>{finalScores[t]=Math.round((scores[t]*0.7+obsScores[t]*0.3)*10)/10;});
+  const sorted=getSorted(finalScores);
+  const topType=sorted[0][0], max=sorted[0][1];
+
+  document.getElementById('final-type-badge').textContent=TYPE_NAMES[topType];
+
+  const el=document.getElementById('final-scores'); el.innerHTML='';
+  sorted.forEach(([type,val])=>{
+    const isW=type===topType, pct=max>0?Math.round((val/max)*100):0;
+    el.innerHTML+=`<div class="score-row"><div class="score-label"><span class="score-type ${isW?'winner':''}">${TYPE_NAMES[type]}</span><span class="score-val">${val}점</span></div><div class="score-bar"><div class="score-fill ${isW?'winner':''}" style="width:${pct}%"></div></div></div>`;
+  });
+
+  const dirEl=document.getElementById('final-direction');
+  dirEl.innerHTML='<h3>📌 수업 방향 제안</h3>';
+  TYPE_DIRECTIONS[topType].forEach(d=>{
+    dirEl.innerHTML+=`<div class="direction-item"><div class="direction-icon">${d.icon}</div><div><div class="d-title">${d.title}</div><div class="d-desc">${d.desc}</div></div></div>`;
+  });
+
+  // 일관성 검증 Q12 vs Q15
+  const q12=answers[11], q15=answers[14];
+  let inconsistent=false;
+  if(q12!==null&&q15!==null){
+    const s12=QUESTIONS[11].choices[q12].scores;
+    const s15=QUESTIONS[14].choices[q15].scores;
+    inconsistent=s12.indexOf(Math.max(...s12))!==s15.indexOf(Math.max(...s15));
+  }
+  document.getElementById('final-inconsistency').classList.toggle('hidden',!inconsistent);
+
+  renderMatrix('fcell',topType);
+}
+</script>
+</body>
+</html>
