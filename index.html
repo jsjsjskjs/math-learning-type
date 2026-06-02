@@ -165,23 +165,38 @@ nav {
 .problem-img-wrap { width: 100%; background: var(--gray1); border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; min-height: 130px; }
 .problem-img-wrap img { max-width: 100%; object-fit: contain; display: block; }
 
-/* 정답 확인 영역 */
+/* 정답 입력 영역 */
 .answer-section { margin-bottom: 20px; }
+.answer-type-hint { font-size: 11px; color: var(--accent); font-weight: 600; background: var(--accent-light); padding: 5px 10px; border-radius: 6px; display: inline-block; margin-bottom: 10px; }
+
+/* 객관식 드롭박스 */
+.choice-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.choice-select { flex: 1; padding: 12px 14px; border-radius: 8px; border: 1.5px solid var(--gray2); font-size: 16px; font-family: inherit; outline: none; background: var(--white); cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23555452' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+.choice-select:focus { border-color: var(--black); }
+.choice-select:disabled { background-color: var(--gray1); color: var(--gray3); cursor: not-allowed; }
+.btn-choice-add { padding: 10px 16px; border-radius: 8px; background: var(--black); color: white; font-size: 13px; font-weight: 600; border: none; cursor: pointer; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
+.btn-choice-add:disabled { opacity: 0.3; cursor: not-allowed; }
+.selected-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; min-height: 0; }
+.selected-chip { display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 20px; background: var(--black); color: white; font-size: 13px; font-weight: 600; }
+.chip-remove { cursor: pointer; font-size: 14px; line-height: 1; opacity: 0.6; }
+.chip-remove:hover { opacity: 1; }
+
+/* 주관식 입력 */
 .answer-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .answer-label { font-size: 13px; font-weight: 600; white-space: nowrap; }
 .answer-input { flex: 1; padding: 10px 13px; border-radius: 8px; border: 1.5px solid var(--gray2); font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.15s; background: var(--white); }
 .answer-input:focus { border-color: var(--black); }
 .answer-input:disabled { background: var(--gray1); color: var(--gray3); }
-
-.check-result-wrap { display: none; }
-.check-result-wrap.visible { display: block; }
-.grade-result-box { display: flex; align-items: center; gap: 8px; border-radius: 8px; padding: 11px 14px; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
-.grade-result-box.correct { background: var(--green-light); color: var(--green); border: 1.5px solid #bbf7d0; }
-.grade-result-box.wrong { background: var(--red-light); color: var(--red); border: 1.5px solid #fecaca; }
-.correct-answer-box { background: var(--gray1); border-radius: 8px; padding: 10px 14px; font-size: 13px; }
-.correct-answer-box span { font-weight: 700; color: var(--black); }
 .btn-check { padding: 10px 18px; border-radius: 8px; background: var(--black); color: white; font-size: 13px; font-weight: 600; border: none; cursor: pointer; font-family: inherit; white-space: nowrap; }
 .btn-check:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* 답변 완료 상태 */
+.answer-done-box { display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-radius: 8px; background: var(--gray1); border: 1.5px solid var(--gray2); font-size: 13px; color: var(--gray4); margin-bottom: 8px; }
+.btn-re-answer { padding: 5px 11px; border-radius: 6px; background: var(--white); color: var(--gray4); font-size: 12px; font-weight: 600; border: 1.5px solid var(--gray2); cursor: pointer; font-family: inherit; white-space: nowrap; flex-shrink: 0; transition: all 0.15s; }
+.btn-re-answer:hover { border-color: var(--black); color: var(--black); }
+.answer-done-box strong { color: var(--black); }
+
+/* 모르겠어요 */
 .dont-know-row { margin-bottom: 10px; }
 .btn-dont-know { width: 100%; padding: 10px; border-radius: 8px; background: var(--gray1); color: var(--gray4); font-size: 13px; font-weight: 500; border: 1.5px solid var(--gray2); cursor: pointer; font-family: inherit; transition: all 0.15s; }
 .btn-dont-know:hover { border-color: var(--gray3); }
@@ -399,19 +414,8 @@ nav {
       <div class="problem-meta" id="math-meta"></div>
       <div class="problem-img-wrap"><img id="math-img" src="" alt="수학 문제"></div>
 
-      <div class="answer-section">
-        <div class="answer-row">
-          <div class="answer-label">내 답</div>
-          <input class="answer-input" id="math-answer" type="text" placeholder="답을 입력하세요" onkeydown="if(event.key==='Enter')checkAnswer()">
-          <button class="btn-check" id="btn-check" onclick="checkAnswer()">확인</button>
-        </div>
-        <div class="dont-know-row">
-          <button class="btn-dont-know" id="btn-dont-know" onclick="confirmDontKnow()">🤔 모르겠어요</button>
-        </div>
-        <div class="check-result-wrap" id="check-result">
-          <div class="grade-result-box" id="grade-result-box"></div>
-          <div class="correct-answer-box">정답: <span id="correct-answer-text"></span></div>
-        </div>
+      <div class="answer-section" id="answer-section">
+        <!-- renderAnswerSection()으로 동적 생성 -->
       </div>
 
       <div class="observe-section">
@@ -566,7 +570,7 @@ const QUESTIONS = [
 ];
 
 const MATH_PROBLEMS = [
-  { num:'0075', type:'암기의존형', img:'math_problems/image1.png', answer:'④ (14)',
+  { num:'0075', type:'암기의존형', img:'math_problems/image1.png', inputType:'choice', answerCount:1, answerKeys:['④'], answer:'④ (14)',
     feedback:{
       '암기의존형':'유형 공식(홀수 지수 소인수 곱하기)은 외웠지만, "왜 지수가 짝수여야 하나?"를 설명할 수 있나요? 완전제곱수의 정의—모든 소인수 지수가 짝수—를 이해하면 비슷해 보이는 변형 문제도 막히지 않아요.',
       '개념부족형':'완전제곱수 개념부터 확인하세요. 소인수분해 후 모든 소인수의 지수가 짝수이면 완전제곱수예요. 126 = 2¹×3²×7¹ → 지수가 홀수인 2와 7을 짝수로 만들려면 2×7=14를 곱해야 해요.',
@@ -575,7 +579,7 @@ const MATH_PROBLEMS = [
       hint:'핵심: 완전제곱수 = 소인수 지수 모두 짝수 → 홀수 지수 소인수를 찾아 곱하기'
     }
   },
-  { num:'0077', type:'개념부족형', img:'math_problems/image2.png', answer:'10',
+  { num:'0077', type:'개념부족형', img:'math_problems/image2.png', inputType:'text', answerCount:1, answerKeys:['10'], answer:'10',
     feedback:{
       '암기의존형':'"나누면 완전제곱수"와 "곱하면 완전제곱수"를 같은 공식으로 외우고 있지 않나요? 두 경우는 방향이 반대예요. 360 = 2³×3²×5¹ → 홀수 지수 소인수(2, 5)를 제거하려면 나누어야 해요.',
       '개념부족형':'곱할 때와 나눌 때 방향이 헷갈리면 이렇게 생각해보세요. 지수를 "더 크게"(짝수로 올리기) → 곱하기. 지수를 "더 작게"(0으로 내리기) → 나누기. 360÷10 = 36 = 6²이 되는지 직접 확인해보세요.',
@@ -584,7 +588,7 @@ const MATH_PROBLEMS = [
       hint:'핵심: 나누어서 완전제곱수 → 홀수 지수 소인수를 분자에서 제거 → 2×5=10으로 나누기'
     }
   },
-  { num:'0081', type:'상위권확장형', img:'math_problems/image3.png', answer:'② ④',
+  { num:'0081', type:'상위권확장형', img:'math_problems/image3.png', inputType:'choice', answerCount:2, answerKeys:['②','④'], answer:'② ④',
     feedback:{
       '암기의존형':'하나의 답(예: 14)만 찾고 멈추지 않았나요? "모든 경우"를 찾아야 하는 문제예요. 경우의 수를 체계적으로 나열하는 연습이 필요해요. 조건을 만족하는 x의 형태를 먼저 정의하고 하나씩 검증하세요.',
       '개념부족형':'약수의 개념부터 확인해요. 2³×3²×7의 약수가 되려면 x는 2^a×3^b×7^c (0≤a≤3, 0≤b≤2, 0≤c≤1) 형태여야 해요. 여기서 2³×3²×7÷x²가 자연수가 되는 조건을 추가로 생각해보세요.',
@@ -593,7 +597,7 @@ const MATH_PROBLEMS = [
       hint:'핵심: 조건 만족하는 x = 2^a×7 형태 (a=1→14, a=3→56) → 정답은 ②④ 두 개'
     }
   },
-  { num:'0088', type:'개념부족형', img:'math_problems/image4.png', answer:'③ (210)',
+  { num:'0088', type:'개념부족형', img:'math_problems/image4.png', inputType:'choice', answerCount:1, answerKeys:['⑤'], answer:'⑤ (210)',
     feedback:{
       '암기의존형':'(1+p+p²+...)(1+q+q²+...) 공식을 외웠지만, 왜 이렇게 되는지 알고 있나요? 분배법칙으로 모든 약수를 빠짐없이 더하는 원리예요. 116 = 4×29 = 2²×29 → (1+2+4)×(1+29) = 7×30 = 210.',
       '개념부족형':'약수의 합 공식이 왜 곱하기로 계산되는지 이해가 핵심이에요. 2²×29의 약수 전부: 1, 2, 4, 29, 58, 116. 이걸 (1+2+4)×(1+29)로 분배법칙처럼 펼치면 같은 결과가 나와요. 직접 써보세요.',
@@ -602,7 +606,7 @@ const MATH_PROBLEMS = [
       hint:'핵심: 116 = 2²×29 → 약수의 합 = (1+2+4)(1+29) = 7×30 = 210'
     }
   },
-  { num:'0090', type:'상위권확장형', img:'math_problems/image5.png', answer:'5',
+  { num:'0090', type:'상위권확장형', img:'math_problems/image5.png', inputType:'text', answerCount:1, answerKeys:['5'], answer:'5',
     feedback:{
       '암기의존형':'280의 약수를 구하는 공식은 알지만, "280이 약수가 되려면"이라는 역방향 조건이 낯설지 않나요? 이 문제는 방향이 반대예요. 2^a×5^b×7^c가 280을 약수로 포함하려면 a≥3, b≥1, c≥1이어야 해요.',
       '개념부족형':'약수 관계를 이해하는 게 핵심이에요. A가 B의 약수 → B는 A의 배수. 280 = 2³×5×7이 2^a×5^b×7^c의 약수가 되려면, 각 소인수 지수가 280의 것보다 크거나 같아야 해요(a≥3, b≥1, c≥1). 최솟값은 a+b+c = 3+1+1 = 5.',
@@ -611,7 +615,7 @@ const MATH_PROBLEMS = [
       hint:'핵심: 280 = 2³×5×7이 약수 → a≥3, b≥1, c≥1 → 최솟값 a+b+c = 5'
     }
   },
-  { num:'0097', type:'적용실패형', img:'math_problems/image6.png', answer:'2',
+  { num:'0097', type:'적용실패형', img:'math_problems/image6.png', inputType:'text', answerCount:1, answerKeys:['2'], answer:'2',
     feedback:{
       '암기의존형':'약수의 개수 공식은 알지만, 두 수가 같은 약수 개수를 갖는다는 조건을 방정식으로 세우는 게 어려웠나요? 288 = 2⁵×3² → 약수 개수 = 18. 2²×5×7^x의 약수 개수 = (2+1)(1+1)(x+1) = 6(x+1) = 18 → x = 2.',
       '개념부족형':'두 단계를 연결해야 해요. ① 288을 소인수분해해서 약수 개수(18) 구하기 ② 2²×5×7^x의 약수 개수를 x로 표현 ③ 방정식 세우기. 각 단계는 알고 있을 텐데, 연결이 문제예요. 한 단계씩 써가며 연습해보세요.',
@@ -620,7 +624,7 @@ const MATH_PROBLEMS = [
       hint:'핵심: 288 약수 개수 = 18 → 6(x+1) = 18 → x+1 = 3 → x = 2'
     }
   },
-  { num:'0098', type:'암기의존형', img:'math_problems/image7.png', answer:'3',
+  { num:'0098', type:'암기의존형', img:'math_problems/image7.png', inputType:'text', answerCount:1, answerKeys:['3'], answer:'3',
     feedback:{
       '암기의존형':'□를 2의 거듭제곱으로만 시도하다가 막히지 않았나요? 약수 개수가 14가 되는 경우는 여러 가지예요. 14 = 14×1 = 7×2 = 2×7로 분해해서, 각각 □의 형태를 추론해야 해요. 경우 나누기 연습이 필요해요.',
       '개념부족형':'약수 개수 공식에서 반대로 추론하는 게 핵심이에요. 2⁶×□의 약수 개수 = (6+1)×(□의 기여) = 14. 14 = 7×2이므로, □의 기여가 2가 되려면 □는 지수 1인 소수(3, 5, 7, ... 단 2 제외)여야 해요. 가장 작은 건 3.',
@@ -629,7 +633,7 @@ const MATH_PROBLEMS = [
       hint:'핵심: 14 = 7×2 → □가 소수이면 (7)(2)=14 → 가장 작은 소수(≠2) = 3'
     }
   },
-  { num:'0113', type:'적용실패형', img:'math_problems/image8.png', answer:'3000',
+  { num:'0113', type:'적용실패형', img:'math_problems/image8.png', inputType:'text', answerCount:1, answerKeys:['3000'], answer:'3000',
     feedback:{
       '암기의존형':'약수 개수 = 32라는 조건은 파악했지만, a<b 조건을 놓쳤나요? 조건을 빠짐없이 체크하는 습관이 필요해요. 32 = 4×2×4에서 (a+1, b+1) 조합을 a<b를 만족하도록 골라야 해요.',
       '개념부족형':'약수 개수 역산이 어려우면 이렇게 접근해요. (3+1)(a+1)(b+1) = 32 → (a+1)(b+1) = 8. 8 = 2×4 또는 1×8. a, b가 자연수이고 a<b인 조건에서: (a+1, b+1) = (2, 4) → a=1, b=3. 검증: A = 2³×3¹×5³ = 3000.',
@@ -638,7 +642,7 @@ const MATH_PROBLEMS = [
       hint:'핵심: (a+1)(b+1)=8, a<b, 자연수 → (a,b)=(1,3) → A=2³×3×5³=3000'
     }
   },
-  { num:'0194', type:'개념부족형', img:'math_problems/image9.png', answer:'6',
+  { num:'0194', type:'개념부족형', img:'math_problems/image9.png', inputType:'text', answerCount:1, answerKeys:['6'], answer:'6',
     feedback:{
       '암기의존형':'나머지 조건을 공식에 바로 대입하려 했나요? 이 문제는 "4가 부족하다"는 표현을 수식으로 바꾸는 게 먼저예요. 즉 나머지 = (나누는 수) - 4. 이 언어→수식 변환을 연습해야 해요.',
       '개념부족형':'"4가 부족하다" = "4를 더하면 나누어 떨어진다"는 뜻이에요. 즉 27+4=31이 아니라, 27을 나누었을 때 나머지가 (나누는 수-4)이므로 27+4=31이 아닌, 각 수+4가 공통 나누는 수의 배수예요. 27-3=24, 38-2=36, 56+4=60의 최대공약수를 구하세요.',
@@ -647,7 +651,7 @@ const MATH_PROBLEMS = [
       hint:'핵심: "4가 부족" → (각 수)+(나머지) = 배수 관계 → GCD(24,36,60)=12 → 조건 만족 최댓값 = 6'
     }
   },
-  { num:'0207', type:'상위권확장형', img:'math_problems/image10.png', answer:'10',
+  { num:'0207', type:'상위권확장형', img:'math_problems/image10.png', inputType:'choice', answerCount:1, answerKeys:['④'], answer:'④ (10그루)',
     feedback:{
       '암기의존형':'최대공약수를 구하는 건 했지만, 그 다음 단계(둘레 계산 → 나무 수)로 이어지지 못했나요? GCD를 구한 뒤 멈추지 말고, "간격을 알면 나무 수 = 둘레 ÷ 간격"이라는 흐름을 연결해야 해요.',
       '개념부족형':'최대공약수가 왜 간격이 되는지 이해가 먼저예요. 180과 120의 최대공약수 = 60 → 나무 간격이 60m. 직사각형 둘레 = 2×(180+120) = 600m. 나무 수 = 600÷60 = 10그루. 각 단계가 왜 이렇게 연결되는지 이해하고 넘어가세요.',
@@ -704,11 +708,13 @@ const COMPOUND_COMMENT = {
 /* ════ STATE ════ */
 let currentQ=0, answers=new Array(15).fill(null);
 let scores={암기의존형:0,개념부족형:0,적용실패형:0,상위권확장형:0};
-let currentM=0, mathAnswers=new Array(10).fill('');
+let currentM=0;
+// mathAnswers[i]: null=미답변, '__dontknow__'=모르겠어요, string[]=객관식 선택, string=주관식
+let mathAnswers=new Array(10).fill(null);
 let mathObs=Array.from({length:10},()=>({start:null,stuck:null,wrong:null}));
-let mathResults=new Array(10).fill(null); // true=맞음, false=틀림, null=미채점
 let obsScores={암기의존형:0,개념부족형:0,적용실패형:0,상위권확장형:0};
-let answerChecked=false;
+// mathResults는 renderFinal()에서만 계산
+let mathResults=new Array(10).fill(null);
 
 /* ════ NAVIGATION ════ */
 const SCREENS=['intro','survey','result1','math','analyzing','final'];
@@ -725,11 +731,10 @@ function goScreen(name){
 function restart(){
   currentQ=0;answers=new Array(15).fill(null);
   scores={암기의존형:0,개념부족형:0,적용실패형:0,상위권확장형:0};
-  currentM=0;mathAnswers=new Array(10).fill('');
+  currentM=0;mathAnswers=new Array(10).fill(null);
   mathObs=Array.from({length:10},()=>({start:null,stuck:null,wrong:null}));
   mathResults=new Array(10).fill(null);
   obsScores={암기의존형:0,개념부족형:0,적용실패형:0,상위권확장형:0};
-  updateAnsweredCount && updateAnsweredCount();
   goScreen('intro');
 }
 
@@ -809,9 +814,24 @@ function renderMatrix(prefix,topType){
 /* ════ MATH ════ */
 function initMath(){currentM=0;renderMath();}
 
+function isAnswered(i){ return mathAnswers[i]!==null; }
+
 function updateAnsweredCount(){
-  const done=mathResults.filter(r=>r!==null).length;
+  const done=mathAnswers.filter(a=>a!==null).length;
   document.getElementById('math-answered-count').textContent=`답변 완료 ${done}/10`;
+}
+
+function updateNextBtn(){
+  const nextBtn=document.getElementById('btn-math-next');
+  const isLast=currentM===9;
+  if(isLast){
+    const allDone=mathAnswers.every(a=>a!==null);
+    nextBtn.textContent=allDone?'결과 보기 →':'결과 보기 →';
+    nextBtn.disabled=!allDone;
+  } else {
+    nextBtn.textContent='다음 →';
+    nextBtn.disabled=false; // 답변 여부와 무관하게 항상 이동 가능
+  }
 }
 
 function renderMath(){
@@ -820,97 +840,135 @@ function renderMath(){
   document.getElementById('math-progress').style.width=`${((currentM+1)/10)*100}%`;
   document.getElementById('math-meta').textContent=`문제 ${currentM+1} · 쎈 ${p.num} · ${p.type} 탐지`;
   document.getElementById('math-img').src=p.img;
-
-  // 답 입력 영역 초기화
-  const inp=document.getElementById('math-answer');
-  inp.value=mathAnswers[currentM]; inp.disabled=false;
-
-  // 버튼 상태 초기화
-  const cr=document.getElementById('check-result'); cr.classList.remove('visible');
-  document.getElementById('correct-answer-text').textContent='';
-  document.getElementById('grade-result-box').className='grade-result-box';
-  document.getElementById('grade-result-box').textContent='';
-  document.getElementById('btn-dont-know').classList.remove('selected');
-  document.getElementById('btn-dont-know').disabled=false;
-  document.getElementById('btn-check').disabled=false;
-
-  // 이미 채점된 경우 복원
-  if(mathResults[currentM]!==null){
-    inp.disabled=true;
-    document.getElementById('btn-check').disabled=true;
-    document.getElementById('btn-dont-know').disabled=true;
-    cr.classList.add('visible');
-    document.getElementById('correct-answer-text').textContent=MATH_PROBLEMS[currentM].answer;
-    const gradeBox=document.getElementById('grade-result-box');
-    if(mathAnswers[currentM]==='__dontknow__'){
-      document.getElementById('btn-dont-know').classList.add('selected');
-      gradeBox.className='grade-result-box wrong';
-      gradeBox.textContent='✗ 모르겠어요 (오답 처리)';
-    } else {
-      gradeBox.className='grade-result-box '+(mathResults[currentM]?'correct':'wrong');
-      gradeBox.textContent=mathResults[currentM]?'✓ 정답이에요!':'✗ 오답이에요';
-    }
-  }
-
+  renderAnswerSection();
   // 관찰 칩 복원
   ['start','stuck','wrong'].forEach(key=>{
     document.querySelectorAll(`[data-key="${key}"]`).forEach(chip=>{
       chip.classList.toggle('selected',chip.dataset.val===mathObs[currentM][key]);
     });
   });
-
-  // 다음 버튼 — 채점 완료 여부에 따라 활성/비활성
   updateNextBtn();
   updateAnsweredCount();
 }
 
-function updateNextBtn(){
-  const isLast=currentM===9;
-  const isAnswered=mathResults[currentM]!==null;
-  const nextBtn=document.getElementById('btn-math-next');
-  // 마지막 문제면 전체 완료 여부 체크
-  if(isLast){
-    const allDone=mathResults.every(r=>r!==null);
-    nextBtn.textContent='결과 보기 →';
-    nextBtn.disabled=!isAnswered || !allDone;
-    if(isAnswered && !allDone){
-      nextBtn.textContent='이전 문제 미완료';
-      nextBtn.disabled=true;
+function renderAnswerSection(){
+  const p=MATH_PROBLEMS[currentM];
+  const section=document.getElementById('answer-section');
+  const ans=mathAnswers[currentM];
+  const answered=ans!==null;
+
+  if(answered){
+    // 이미 답변한 경우 — 완료 상태 표시
+    let doneText='';
+    if(ans==='__dontknow__'){
+      doneText='🤔 모르겠어요';
+    } else if(Array.isArray(ans)){
+      doneText='내 답: '+ans.join(', ');
+    } else {
+      doneText='내 답: '+ans;
     }
-  } else {
-    nextBtn.textContent='다음 →';
-    nextBtn.disabled=!isAnswered;
+    section.innerHTML=`
+      <div class="answer-done-box">
+        <span style="flex:1">✓ 답변 완료 &nbsp;<strong>${doneText}</strong></span>
+        <button class="btn-re-answer" onclick="resetAnswer()">다시 입력</button>
+      </div>`;
+    return;
   }
+
+  if(p.inputType==='choice'){
+    const isMulti=p.answerCount>1;
+    section.innerHTML=`
+      ${isMulti?`<div class="answer-type-hint">✦ ${p.answerCount}개 선택</div>`:''}
+      <div class="choice-row">
+        <select class="choice-select" id="choice-select">
+          <option value="">번호 선택</option>
+          <option value="①">① 번</option>
+          <option value="②">② 번</option>
+          <option value="③">③ 번</option>
+          <option value="④">④ 번</option>
+          <option value="⑤">⑤ 번</option>
+        </select>
+        ${isMulti
+          ? `<button class="btn-choice-add" id="btn-choice-add" onclick="addChoiceSelection()">추가</button>`
+          : `<button class="btn-check" id="btn-check" onclick="submitChoiceAnswer()">확인</button>`}
+      </div>
+      ${isMulti ? `<div class="selected-chips" id="selected-chips"></div>
+        <button class="btn-check" id="btn-check" onclick="submitChoiceAnswer()" style="width:100%;margin-bottom:10px" disabled>확인</button>` : ''}
+      <div class="dont-know-row">
+        <button class="btn-dont-know" id="btn-dont-know" onclick="confirmDontKnow()">🤔 모르겠어요</button>
+      </div>`;
+  } else {
+    section.innerHTML=`
+      <div class="answer-row">
+        <div class="answer-label">내 답</div>
+        <input class="answer-input" id="math-answer" type="text" placeholder="답을 입력하세요" onkeydown="if(event.key==='Enter')submitTextAnswer()">
+        <button class="btn-check" id="btn-check" onclick="submitTextAnswer()">확인</button>
+      </div>
+      <div class="dont-know-row">
+        <button class="btn-dont-know" id="btn-dont-know" onclick="confirmDontKnow()">🤔 모르겠어요</button>
+      </div>`;
+  }
+}
+
+// 객관식 추가 (복수 정답용)
+let choiceSelections=[];
+function addChoiceSelection(){
+  const sel=document.getElementById('choice-select');
+  const val=sel.value;
+  if(!val)return;
+  const p=MATH_PROBLEMS[currentM];
+  if(choiceSelections.includes(val)){sel.value='';return;} // 중복 방지
+  if(choiceSelections.length>=p.answerCount){choiceSelections.shift();} // 최대 개수 초과시 첫 것 제거
+  choiceSelections.push(val);
+  sel.value='';
+  renderChoiceChips();
+}
+function renderChoiceChips(){
+  const p=MATH_PROBLEMS[currentM];
+  const container=document.getElementById('selected-chips');
+  const confirmBtn=document.getElementById('btn-check');
+  if(!container)return;
+  container.innerHTML=choiceSelections.map(v=>
+    `<div class="selected-chip">${v}<span class="chip-remove" onclick="removeChip('${v}')">×</span></div>`
+  ).join('');
+  if(confirmBtn) confirmBtn.disabled=choiceSelections.length!==p.answerCount;
+}
+function removeChip(val){
+  choiceSelections=choiceSelections.filter(v=>v!==val);
+  renderChoiceChips();
+}
+function submitChoiceAnswer(){
+  const p=MATH_PROBLEMS[currentM];
+  let selected;
+  if(p.answerCount===1){
+    const sel=document.getElementById('choice-select');
+    if(!sel.value)return;
+    selected=[sel.value];
+  } else {
+    if(choiceSelections.length!==p.answerCount)return;
+    selected=[...choiceSelections];
+    choiceSelections=[];
+  }
+  mathAnswers[currentM]=selected;
+  updateNextBtn();updateAnsweredCount();renderAnswerSection();
+}
+
+function submitTextAnswer(){
+  const val=document.getElementById('math-answer').value.trim();
+  if(!val)return;
+  mathAnswers[currentM]=val;
+  updateNextBtn();updateAnsweredCount();renderAnswerSection();
 }
 
 function normAns(s){
   const map={'①':'1','②':'2','③':'3','④':'4','⑤':'5'};
-  return s.replace(/[①②③④⑤]/g,c=>map[c]).replace(/[\s()（）,]/g,'').toLowerCase();
-}
-function isAnswerCorrect(studentInput, correctAnswer){
-  const ns=normAns(studentInput);
-  // 정답 전체와 비교
-  if(ns===normAns(correctAnswer)) return true;
-  // 정답을 공백으로 분리해서 각 토큰과 비교 (예: '④ (14)' → ['④','(14)'])
-  return correctAnswer.split(/[\s,]+/).some(token=>normAns(token)===ns);
+  return String(s).replace(/[①②③④⑤]/g,c=>map[c]).replace(/[\s()（）,]/g,'').toLowerCase();
 }
 
-function checkAnswer(){
-  const val=document.getElementById('math-answer').value.trim();
-  if(!val) return;
-  mathAnswers[currentM]=val;
-  const isCorrect=isAnswerCorrect(val, MATH_PROBLEMS[currentM].answer);
-  mathResults[currentM]=isCorrect;
-  document.getElementById('math-answer').disabled=true;
-  document.getElementById('btn-check').disabled=true;
-  document.getElementById('btn-dont-know').disabled=true;
-  document.getElementById('correct-answer-text').textContent=MATH_PROBLEMS[currentM].answer;
-  const gradeBox=document.getElementById('grade-result-box');
-  gradeBox.className='grade-result-box '+(isCorrect?'correct':'wrong');
-  gradeBox.textContent=isCorrect?'✓ 정답이에요!':'✗ 오답이에요';
-  document.getElementById('check-result').classList.add('visible');
-  updateNextBtn();
-  updateAnsweredCount();
+function resetAnswer(){
+  mathAnswers[currentM]=null;
+  choiceSelections=[];
+  updateNextBtn();updateAnsweredCount();renderAnswerSection();
 }
 
 function confirmDontKnow(){
@@ -921,19 +979,9 @@ function closeDontKnowModal(){
 }
 function executeDontKnow(){
   closeDontKnowModal();
+  choiceSelections=[];
   mathAnswers[currentM]='__dontknow__';
-  mathResults[currentM]=false;
-  document.getElementById('math-answer').disabled=true;
-  document.getElementById('btn-check').disabled=true;
-  document.getElementById('btn-dont-know').classList.add('selected');
-  document.getElementById('btn-dont-know').disabled=true;
-  document.getElementById('correct-answer-text').textContent=MATH_PROBLEMS[currentM].answer;
-  const gradeBox=document.getElementById('grade-result-box');
-  gradeBox.className='grade-result-box wrong';
-  gradeBox.textContent='✗ 모르겠어요 (오답 처리)';
-  document.getElementById('check-result').classList.add('visible');
-  updateNextBtn();
-  updateAnsweredCount();
+  updateNextBtn();updateAnsweredCount();renderAnswerSection();
 }
 function selectObs(el){
   const key=el.dataset.key, val=el.dataset.val;
@@ -942,15 +990,19 @@ function selectObs(el){
   el.classList.add('selected');
 }
 function nextMath(){
-  if(mathResults[currentM]===null)return;
-  if(currentM<9){currentM++;renderMath();}
+  if(currentM<9){currentM++;choiceSelections=[];renderMath();}
   else{
-    if(!mathResults.every(r=>r!==null))return;
+    if(!mathAnswers.every(a=>a!==null)){
+      // 미답변 문제 번호 알려주기
+      const missing=mathAnswers.map((a,i)=>a===null?i+1:null).filter(n=>n!==null);
+      alert(`${missing.join(', ')}번 문제에 아직 답변이 없어요.`);
+      return;
+    }
     calcObsScores();
     startAnalyzing();
   }
 }
-function prevMath(){if(currentM>0){currentM--;renderMath();}}
+function prevMath(){if(currentM>0){currentM--;choiceSelections=[];renderMath();}}
 
 function startAnalyzing(){
   goScreen('analyzing');
@@ -1022,18 +1074,27 @@ function renderFinal(){
   TYPE_DIRECTIONS[topType].forEach(d=>{
     dirEl.innerHTML+=`<div class="direction-item"><div class="direction-icon">${d.icon}</div><div><div class="d-title">${d.title}</div><div class="d-desc">${d.desc}</div></div></div>`;
   });
+  // ── 채점 (renderFinal에서 최초 계산) ──
+  mathResults = MATH_PROBLEMS.map((p,i)=>{
+    const ans=mathAnswers[i];
+    if(!ans || ans==='__dontknow__') return false;
+    if(p.inputType==='choice'){
+      const studentNorm=Array.isArray(ans)?ans.map(normAns).sort().join(','):normAns(ans);
+      const correctNorm=p.answerKeys.map(normAns).sort().join(',');
+      return studentNorm===correctNorm;
+    } else {
+      const ns=normAns(ans);
+      return p.answerKeys.some(k=>normAns(k)===ns || k.split(/[\s,]+/).some(t=>normAns(t)===ns));
+    }
+  });
+
   // 틀린 문제 개인화 피드백
   const fbSection=document.getElementById('feedback-section');
   const fbList=document.getElementById('feedback-list');
   const wrongCount=mathResults.filter(r=>r===false).length;
-
-  const ungradedCount=mathResults.filter(r=>r===null).length;
   const correctCount=mathResults.filter(r=>r===true).length;
 
-  if(ungradedCount===10){
-    // 아무것도 채점 안 한 경우
-    fbSection.innerHTML='<h3>🔍 틀린 문제 분석</h3><p style="font-size:13px;color:var(--gray3);margin-top:8px;line-height:1.6">수학 문제 채점이 입력되지 않았어요.<br>각 문제에서 <strong>확인</strong> 버튼을 누르고 맞음/틀림을 선택하면<br>유형별 맞춤 피드백을 받을 수 있어요.</p>';
-  } else if(wrongCount===0 && ungradedCount===0){
+  if(correctCount===10){
     // 전부 맞은 경우
     fbSection.innerHTML='<h3>🎉 틀린 문제 분석</h3><p style="font-size:14px;color:var(--gray3);margin-top:8px">모든 문제를 맞췄어요! 훌륭합니다.</p>';
   } else {
@@ -1045,11 +1106,6 @@ function renderFinal(){
     const compoundNote=isCompound2 ? COMPOUND_COMMENT[compoundKey] : null;
 
     fbList.innerHTML='';
-
-    // 미채점 문제 안내
-    if(ungradedCount>0){
-      fbList.innerHTML+=`<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:11px 14px;margin-bottom:12px;font-size:12px;color:#92400e;line-height:1.6">⚠ ${ungradedCount}개 문제가 채점되지 않았어요. 각 문제에서 '확인' 후 맞음/틀림을 선택해야 정확한 피드백을 받을 수 있어요.</div>`;
-    }
 
     MATH_PROBLEMS.forEach((p,i)=>{
       if(mathResults[i]!==false)return;
